@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مخطط رمضان</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+body { box-sizing: border-box; }
+* { font-family: 'Tajawal', sans-serif; }
+.title-font { font-family: 'Amiri', serif; }
+.day-card { transition: all 0.3s ease; }
+.day-card:hover { transform: translateY(-2px); }
+.checkbox-item { transition: all 0.2s ease; }
+.checkbox-item:hover { background: rgba(255,255,255,0.1); }
+.progress-fill { transition: width 0.5s ease; }
+
+.star-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z' fill='%23fbbf24' fill-opacity='0.1'/%3E%3C/svg%3E");
+}
+
+.lantern { animation: sway 3s ease-in-out infinite; }
+@keyframes sway { 0%,100% {transform: rotate(-3deg);} 50%{transform:rotate(3deg);} }
+.crescent { animation: glow 2s ease-in-out infinite alternate; }
+@keyframes glow { from{filter: drop-shadow(0 0 5px #fbbf24);} to{filter: drop-shadow(0 0 15px #fbbf24);} }
+
+.watermark {
+  position: fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  font-size:80px;
+  color:white;
+  opacity:0.08;
+  font-weight:bold;
+  user-select:none;
+  transform: rotate(-25deg);
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+}
+.watermark span { margin: 50px; }
+
+#welcome {
+  position: fixed;
+  inset:0;
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  text-align:center;
+  padding:20px;
+  background: linear-gradient(135deg, #1e3a5f 0%, #0c1929 50%, #1a0a2e 100%);
+}
+#welcome::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z' fill='%23fbbf24' fill-opacity='0.1'/%3E%3C/svg%3E");
+  z-index:0;
+}
+#welcome h1 { font-size:3rem; font-family:'Amiri', serif; margin-bottom:10px; text-shadow:0 0 20px rgba(251,191,36,0.5); position:relative; z-index:1;}
+#welcome p { font-size:1.5rem; margin:5px 0; position:relative; z-index:1; }
+#welcome button {
+  background:#fbbf24;
+  color:#0c1929;
+  font-weight:bold;
+  padding:10px 20px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:0.3s;
+  position:relative;
+  z-index:1;
+}
+#welcome button:hover { background:#fbbf24cc; }
+</style>
+</head>
+
+<body class="h-full">
+
+<div class="watermark">
+  <span>Programming Huda Hisham</span>
+  <span>Programming Huda Hisham</span>
+  <span>Programming Huda Hisham</span>
+</div>
+
+<!-- شاشة الترحيب كما هي -->
+<div id="welcome" class="star-pattern">
+  <h1>أهلاً رمضان 🌙</h1>
+  <p>كل عام وأنتم بخير</p>
+  <p>متنسوش تدعوا لوالدي بالرحمه 🤍</p>
+  <p>Ramadan planner by Programming Huda:Hisham</p>
+  <button onclick="startApp()">ابدأ</button>
+</div>
+
+<div id="app" class="w-full h-full overflow-auto relative z-10 hidden" style="background: linear-gradient(135deg, #1e3a5f 0%, #0c1929 50%, #1a0a2e 100%);">
+  <div class="star-pattern min-h-full p-4 md:p-6">
+    <header class="text-center mb-6">
+      <h1 class="title-font text-4xl md:text-5xl font-bold text-amber-400 mb-2" style="text-shadow: 0 0 20px rgba(251,191,36,0.5);">مخطط رمضان</h1>
+      <p class="text-amber-200/80 text-lg">تتبع عباداتك اليومية</p>
+      <div class="mt-4 max-w-md mx-auto bg-white/10 rounded-full p-1">
+        <div id="overall-progress" class="progress-fill h-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-600" style="width: 0%"></div>
+      </div>
+      <p id="progress-text" class="text-amber-200/60 text-sm mt-2">0% مكتمل</p>
+    </header>
+
+    <div class="flex justify-center mb-6 gap-2 flex-wrap">
+      <button id="prev-week" class="px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-lg transition">← السابق</button>
+      <span id="week-label" class="px-4 py-2 text-amber-200 font-bold">الأسبوع 1</span>
+      <button id="next-week" class="px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-lg transition">التالي →</button>
+    </div>
+
+    <div id="days-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto"></div>
+
+    <footer class="text-center mt-8 pb-4">
+      <p id="week-message" class="text-amber-200/60 text-sm"></p>
+      <p class="text-amber-200/40 text-sm">Programming Huda Hisham</p>
+    </footer>
+  </div>
+</div>
+
+<script>
+function startApp(){
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('app').classList.remove('hidden');
+}
+
+let currentWeek = 0;
+let allDaysData = JSON.parse(localStorage.getItem("ramadanData")) || [];
+
+const tasks = [
+  { key:'fajr', label:'الفجر', emoji:'🌅' },
+  { key:'dhuhr', label:'الظهر', emoji:'☀️' },
+  { key:'asr', label:'العصر', emoji:'🌤️' },
+  { key:'maghrib', label:'المغرب', emoji:'🌅' },
+  { key:'isha', label:'العشاء', emoji:'🌙' },
+  { key:'taraweeh', label:'التراويح', emoji:'🕌' },
+  { key:'quran', label:'قراءة القرآن', emoji:'📖' },
+  { key:'sadaqah', label:'الصدقة', emoji:'💝' },
+  { key:'dua', label:'الدعاء', emoji:'🤲' }
+];
+
+const dailyDuas = [
+"اللهم بلغنا رمضان لا فاقدين ولا مفقودين",
+"اللهم تقبل صيامي وقيامي",
+"اللهم اغفر لي ذنبي كله",
+"اللهم ارزقني الإخلاص",
+"اللهم اجعلني من المقبولين",
+"اللهم اهدِ قلبي",
+"اللهم ارزقني حسن الخاتمة",
+"اللهم اشفِ مرضانا",
+"اللهم وسع رزقي",
+"اللهم اجعل القرآن ربيع قلبي",
+"اللهم ارزقني رضاك",
+"اللهم اغفر لوالدي وارحمهما",
+"اللهم اجعلني من الصالحين",
+"اللهم ارزقني الثبات",
+"اللهم ارزقني الصبر",
+"اللهم ارزقني الطمأنينة",
+"اللهم إني أعوذ بك من الهم",
+"اللهم تقبل منا",
+"اللهم اشرح لي صدري",
+"اللهم اجعلني من الذاكرين",
+"اللهم ارزقني نورًا في قلبي",
+"اللهم ارزقني حبك",
+"اللهم برك لي في وقتي",
+"اللهم اجعلني سببًا في الخير",
+"اللهم ارزقني حسن الظن بك",
+"اللهم ارزقني الجنة",
+"اللهم اعتق رقابنا من النار",
+"اللهم ارزقني قلبًا سليمًا",
+"اللهم اختم لي بخير",
+"اللهم اجعل آخر كلامي لا إله إلا الله",
+"اللهم اجعلني من الشاكرين"
+];
+
+const dailyDhikr = [
+"سبحان الله",
+"الحمد لله",
+"الله أكبر",
+"لا إله إلا الله",
+"سبحان الله وبحمده",
+"سبحان الله العظيم",
+"لا حول ولا قوة إلا بالله",
+"أستغفر الله العظيم وأتوب إليه",
+"اللهم صل وسلم على نبينا محمد ﷺ",
+"رضيت بالله ربًا وبالإسلام دينًا",
+"يا حي يا قيوم برحمتك أستغيث",
+"حسبي الله لا إله إلا هو عليه توكلت",
+"اللهم إنك عفو تحب العفو فاعفُ عني",
+"رب اغفر لي ولوالدي",
+"اللهم اهدني وسددني",
+"اللهم ارزقني حسن الخاتمة",
+"اللهم اجعلني من عبادك الصالحين",
+"اللهم طهر قلبي",
+"اللهم ارزقني قلبًا سليمًا",
+"اللهم إني أعوذ بك من الهم والحزن",
+"اللهم اجعل القرآن نور صدري",
+"اللهم ارزقني الإخلاص",
+"اللهم اشفِ مرضانا",
+"اللهم وسع رزقي بالحلال",
+"اللهم ارزقني رضاك والجنة",
+"اللهم ثبت قلبي",
+"اللهم إني أسألك العفو والعافية",
+"اللهم اجعلني من الشاكرين",
+"سبحان الله والحمد لله ولا إله إلا الله والله أكبر"
+];
+
+function getDayData(day) {
+  let d = allDaysData.find(x=>x.day===day);
+  if(!d){d={day}; tasks.forEach(t=>d[t.key]=false); allDaysData.push(d);}
+  return d;
+}
+
+function saveData() { localStorage.setItem("ramadanData", JSON.stringify(allDaysData)); }
+
+function calculateOverallProgress(){
+  let totalCompleted=0,totalTasks=0;
+  for(let day=1;day<=30;day++){
+    const dayData=getDayData(day);
+    tasks.forEach(t=>{totalTasks++; if(dayData[t.key]) totalCompleted++;});
+  }
+  return Math.round((totalCompleted/totalTasks)*100);
+}
+
+function renderDays(){
+  const container=document.getElementById('days-container');
+  const startDay=currentWeek*7+1;
+  const endDay=Math.min(startDay+6,30);
+  container.innerHTML='';
+
+  for(let day=startDay;day<=endDay;day++){
+    const dayData=getDayData(day);
+
+    const card=document.createElement('div');
+    card.className='day-card rounded-2xl p-4 bg-white/10 backdrop-blur-sm border border-amber-400/20';
+
+    card.innerHTML=`
+      <h3 class="text-xl font-bold text-amber-400 mb-2">اليوم ${day}</h3>
+
+      ${tasks.map(task=>`
+        <label class="flex items-center gap-2 cursor-pointer mb-1">
+          <input type="checkbox" data-day="${day}" data-task="${task.key}" ${dayData[task.key]?'checked':''}>
+          <span class="text-amber-100 text-sm">${task.emoji} ${task.label}</span>
+        </label>
+      `).join('')}
+
+      <div class="mt-3 p-3 rounded-xl bg-white/5 border border-amber-400/10">
+        <p class="text-amber-300 text-sm mb-1">🌙 دعاء اليوم:</p>
+        <p class="text-amber-100 text-sm">${dailyDuas[day-1]}</p>
+      </div>
+
+      <div class="mt-3 p-3 rounded-xl bg-white/5 border border-amber-400/10">
+        <p class="text-amber-300 text-sm mb-1">🕋 ذكر اليوم:</p>
+        <p class="text-amber-100 text-sm">${dailyDhikr[day-1]}</p>
+      </div>
+    `;
+
+    container.appendChild(card);
+  }
+
+  document.getElementById('week-label').textContent=`الأسبوع ${currentWeek+1}`;
+  document.getElementById('overall-progress').style.width=`${calculateOverallProgress()}%`;
+  document.getElementById('progress-text').textContent=`${calculateOverallProgress()}% مكتمل`;
+
+  document.getElementById('week-message').textContent =
+    (currentWeek===3) ? "متنسونيش في دعوه حلوه من قلبكم 🤍" : "";
+
+  container.querySelectorAll('input[type="checkbox"]').forEach(cb=>{
+    cb.addEventListener('change',e=>{
+      const day=parseInt(e.target.dataset.day);
+      const task=e.target.dataset.task;
+      getDayData(day)[task]=e.target.checked;
+      saveData();
+      renderDays();
+    });
+  });
+}
+
+document.getElementById('prev-week').addEventListener('click',()=>{if(currentWeek>0){currentWeek--;renderDays();}});
+document.getElementById('next-week').addEventListener('click',()=>{if(currentWeek<3){currentWeek++;renderDays();}});
+
+renderDays();
+</script>
+
+</body>
+</html>
